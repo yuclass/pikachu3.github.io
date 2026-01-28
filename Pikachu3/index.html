@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Repair Hero | Pikachu Edition</title>
+    <style>
+        :root {
+            --primary-color: #fbd743; /* Pikachu Yellow */
+            --secondary-color: #3b4cca; /* Pokemon Blue */
+            --success-color: #2ecc71;
+            --error-color: #e74c3c;
+            --bg-color: #fff9e6;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        #game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 550px;
+            width: 90%;
+            border: 6px solid var(--primary-color);
+            position: relative;
+        }
+
+        /* Pikachu Decorations */
+        .pikachu-deco {
+            position: absolute;
+            width: 80px;
+            z-index: 1;
+        }
+        .pika-tl { top: -40px; left: -40px; transform: rotate(-20deg); }
+        .pika-tr { top: -40px; right: -40px; transform: rotate(20deg) scaleX(-1); }
+        .pika-bl { bottom: -30px; left: -30px; }
+        .pika-br { bottom: -30px; right: -30px; transform: scaleX(-1); }
+
+        h1 { color: var(--secondary-color); margin-bottom: 0.2rem; font-size: 2rem; }
+        
+        .score-board { 
+            font-size: 1.5rem; 
+            margin-bottom: 1rem; 
+            background: var(--primary-color);
+            color: #333;
+            padding: 5px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: bold;
+        }
+
+        /* Clock Styling */
+        .clock-area {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 20px auto;
+        }
+
+        .clock {
+            width: 100%;
+            height: 100%;
+            border: 12px solid #333;
+            border-radius: 50%;
+            position: relative;
+            background: white;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            z-index: 2;
+        }
+
+        /* Thumb Up Overlay */
+        #thumb-up {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 150px;
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+        }
+
+        #thumb-up.show { transform: translate(-50%, -50%) scale(1); }
+
+        .clock::after {
+            content: '';
+            width: 14px;
+            height: 14px;
+            background: #333;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom;
+            border-radius: 10px;
+            z-index: 5;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .hour-hand { width: 8px; height: 65px; background: #333; margin-left: -4px; }
+        .minute-hand { width: 5px; height: 100px; background: var(--error-color); margin-left: -2.5px; }
+
+        .number {
+            position: absolute;
+            width: 100%; height: 100%;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #2c3e50;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        /* Buttons */
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 3px solid var(--secondary-color);
+            background: white;
+            color: var(--secondary-color);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: var(--secondary-color);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        #feedback {
+            margin-top: 15px;
+            height: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .correct { color: var(--success-color); }
+        .wrong { color: var(--error-color); }
+
+    </style>
+</head>
+<body>
+	
+	<!-- 如果要放自己的圖片，可參考下列條link -->
+	<!-- https://drive.google.com/thumbnail?export=view&id=FILE_ID -->
+	<!-- 用真正的FILE_ID去取代 (可睇參考影片) 或搵本人STEPHEN幫手-->
+	
+    <div id="game-container">
+        <img src="https://drive.google.com/thumbnail?export=view&id=1E6n_ZItxCrT0uSFngjf2f9OHxR9NCEAc" class="pikachu-deco pika-tl" alt="Pikachu" >
+        <img src="https://drive.google.com/thumbnail?export=view&id=1E6n_ZItxCrT0uSFngjf2f9OHxR9NCEAc" class="pikachu-deco pika-tr" alt="Pikachu">
+        <img src="https://drive.google.com/thumbnail?export=view&id=1E6n_ZItxCrT0uSFngjf2f9OHxR9NCEAc" class="pikachu-deco pika-bl" alt="Pikachu">
+        <img src="https://drive.google.com/thumbnail?export=view&id=1E6n_ZItxCrT0uSFngjf2f9OHxR9NCEAc" class="pikachu-deco pika-br" alt="Pikachu">
+
+        <h1>Time Repair Hero</h1>
+        <p>Help Pikachu fix the clocks!</p>
+        
+        <div class="score-board">Score: <span id="score">0</span></div>
+
+        <div class="clock-area">
+            <img id="thumb-up" src="https://drive.google.com/thumbnail?export=view&id=1q6R7lpXlBcuoFkYlPyn3EzjJF8nT4LYo" alt="Well Done!">
+            <div class="clock" id="clock-face">
+                <div id="hour" class="hand hour-hand"></div>
+                <div id="minute" class="hand minute-hand"></div>
+            </div>
+        </div>
+
+        <div id="feedback"></div>
+        <div class="options" id="options"></div>
+    </div>
+
+    <script>
+        const clockFace = document.getElementById('clock-face');
+        const hourHand = document.getElementById('hour');
+        const minuteHand = document.getElementById('minute');
+        const optionsContainer = document.getElementById('options');
+        const feedbackDisplay = document.getElementById('feedback');
+        const scoreDisplay = document.getElementById('score');
+        const thumbUpImg = document.getElementById('thumb-up');
+
+        let score = 0;
+        let correctAnswer = "";
+
+        function createClockNumbers() {
+            for (let i = 1; i <= 12; i++) {
+                const numberDiv = document.createElement('div');
+                numberDiv.className = 'number';
+                const rotation = i * 30;
+                numberDiv.style.transform = `rotate(${rotation}deg)`;
+                const numberSpan = document.createElement('span');
+                numberSpan.textContent = i;
+                numberSpan.style.display = 'inline-block';
+                numberSpan.style.transform = `rotate(-${rotation}deg)`;
+                numberDiv.appendChild(numberSpan);
+                clockFace.appendChild(numberDiv);
+            }
+        }
+
+        const timeTypes = [
+            { name: "o'clock", minute: 0 },
+            { name: "a quarter past", minute: 15 },
+            { name: "half past", minute: 30 },
+            { name: "a quarter to", minute: 45 }
+        ];
+
+        function nextQuestion() {
+            feedbackDisplay.textContent = "";
+            thumbUpImg.classList.remove('show');
+            const randomHour = Math.floor(Math.random() * 12) + 1;
+            const randomType = timeTypes[Math.floor(Math.random() * timeTypes.length)];
+            
+            const mDeg = (randomType.minute / 60) * 360;
+            const hDeg = (randomHour % 12) * 30 + (randomType.minute / 60) * 30;
+
+            minuteHand.style.transform = `rotate(${mDeg}deg)`;
+            hourHand.style.transform = `rotate(${hDeg}deg)`;
+
+            if (randomType.name === "a quarter to") {
+                let nextHr = randomHour === 12 ? 1 : randomHour + 1;
+                correctAnswer = `a quarter to ${nextHr}`;
+            } else if (randomType.name === "o'clock") {
+                correctAnswer = `${randomHour} o'clock`;
+            } else {
+                correctAnswer = `${randomType.name} ${randomHour}`;
+            }
+
+            generateOptions(randomHour, randomType);
+        }
+
+        function generateOptions(currentHr, currentType) {
+            optionsContainer.innerHTML = "";
+            let choices = [correctAnswer];
+
+            while (choices.length < 4) {
+                let fakeHr = Math.floor(Math.random() * 12) + 1;
+                let fakeType = timeTypes[Math.floor(Math.random() * timeTypes.length)];
+                let fakeAns = "";
+                if (fakeType.name === "a quarter to") {
+                    let fNext = fakeHr === 12 ? 1 : fakeHr + 1;
+                    fakeAns = `a quarter to ${fNext}`;
+                } else if (fakeType.name === "o'clock") {
+                    fakeAns = `${fakeHr} o'clock`;
+                } else {
+                    fakeAns = `${fakeType.name} ${fakeHr}`;
+                }
+                if (!choices.includes(fakeAns)) choices.push(fakeAns);
+            }
+
+            choices.sort(() => Math.random() - 0.5);
+
+            choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.textContent = choice;
+                btn.onclick = () => checkAnswer(choice);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(selected) {
+            if (selected === correctAnswer) {
+                score += 10;
+                scoreDisplay.textContent = score;
+                feedbackDisplay.textContent = "Pika-Pika! Correct! ⚡";
+                feedbackDisplay.className = "correct";
+                
+                // Show Thumb Up
+                thumbUpImg.classList.add('show');
+
+                const buttons = optionsContainer.getElementsByTagName('button');
+                for(let b of buttons) b.style.pointerEvents = "none";
+                
+                setTimeout(nextQuestion, 1800);
+            } else {
+                feedbackDisplay.textContent = "Try again! You can do it!";
+                feedbackDisplay.className = "wrong";
+            }
+        }
+
+        createClockNumbers();
+        nextQuestion();
+    </script>
+</body>
+</html>
